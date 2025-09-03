@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>akhub - إزالة خلفية الصور</title>
+    <!-- Google Fonts for a nice Arabic font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- General Styles --- */
+        :root {
+            /* Light Mode Colors */
+            --primary-color: #0d6efd;
+            --primary-hover: #0b5ed7;
+            --success-color: #198754;
+            --success-hover: #157347;
+            --light-bg: #f8f9fa;
+            --white-bg: #ffffff;
+            --text-color: #212529;
+            --secondary-text-color: #6c757d;
+            --border-color: #dee2e6;
+            --border-dashed: #ced4da;
+            --shadow-color: rgba(0,0,0,0.07);
+
+            /* Dark Mode Colors */
+            --dark-bg: #121212;
+            --dark-card-bg: #1e1e1e;
+            --dark-text-color: #e0e0e0;
+            --dark-secondary-text-color: #888;
+            --dark-border-color: #444;
+            --dark-border-dashed: #555;
+            --dark-shadow-color: rgba(0,0,0,0.25);
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: var(--light-bg);
+            color: var(--text-color);
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            text-align: center;
+            transition: background-color 0.3s, color 0.3s;
+        }
+        
+        body.dark-mode {
+            background-color: var(--dark-bg);
+            color: var(--dark-text-color);
+        }
+
+        /* --- Header & Footer --- */
+        header, footer {
+            width: 100%;
+            padding: 1rem 0;
+            background-color: var(--white-bg);
+            box-shadow: 0 2px 5px var(--shadow-color);
+            transition: background-color 0.3s, box-shadow 0.3s;
+            position: relative;
+        }
+
+        body.dark-mode header, body.dark-mode footer {
+             background-color: var(--dark-card-bg);
+             box-shadow: 0 2px 5px var(--dark-shadow-color);
+             border-top: 1px solid var(--dark-border-color);
+        }
+        
+        header h1 {
+            margin: 0;
+            color: var(--primary-color);
+            font-weight: 700;
+        }
+        
+        footer {
+            margin-top: auto;
+            padding: 1.5rem 0;
+            font-size: 0.9em;
+            color: var(--secondary-text-color);
+            transition: color 0.3s;
+        }
+        body.dark-mode footer {
+            color: var(--dark-secondary-text-color);
+        }
+
+
+        /* --- Theme Toggle Button --- */
+        #themeToggleBtn {
+            position: absolute;
+            top: 50%;
+            left: 20px;
+            transform: translateY(-50%);
+            background: none;
+            border: 1px solid var(--border-color);
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+        body.dark-mode #themeToggleBtn {
+            border-color: var(--dark-border-color);
+            color: var(--dark-text-color);
+        }
+        #themeToggleBtn:hover {
+            background-color: rgba(0,0,0,0.05);
+        }
+        body.dark-mode #themeToggleBtn:hover {
+            background-color: rgba(255,255,255,0.1);
+        }
+
+        /* --- Main Content --- */
+        main {
+            width: 90%;
+            max-width: 800px;
+            margin: 2rem auto;
+        }
+
+        /* --- Upload Area --- */
+        .upload-container {
+            background-color: var(--white-bg);
+            border-radius: 16px;
+            padding: 2rem;
+            box-shadow: 0 4px 15px var(--shadow-color);
+            transition: background-color 0.3s, box-shadow 0.3s;
+        }
+        body.dark-mode .upload-container {
+            background-color: var(--dark-card-bg);
+            box-shadow: 0 4px 15px var(--dark-shadow-color);
+        }
+
+        .upload-box {
+            border: 3px dashed var(--border-dashed);
+            border-radius: 12px;
+            padding: 2.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        body.dark-mode .upload-box {
+            border-color: var(--dark-border-dashed);
+        }
+
+        .upload-box.dragover {
+            border-color: var(--primary-color);
+            background-color: #f0f8ff;
+        }
+        body.dark-mode .upload-box.dragover {
+             background-color: rgba(13, 110, 253, 0.1);
+        }
+
+        .upload-button {
+            background-color: var(--primary-color);
+            color: #fff;
+            padding: 0.8rem 2rem;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            display: inline-block;
+            transition: background-color 0.3s;
+            border: none;
+        }
+        .upload-button:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .upload-box p {
+            margin-top: 1rem;
+            color: var(--secondary-text-color);
+            transition: color 0.3s;
+        }
+        body.dark-mode .upload-box p {
+            color: var(--dark-secondary-text-color);
+        }
+        
+        #error-message {
+            color: #dc3545;
+            margin-top: 1rem;
+            font-weight: bold;
+            display: none;
+        }
+
+        /* --- Editor Area --- */
+        .editor-container {
+            background-color: var(--white-bg);
+            border-radius: 16px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 15px var(--shadow-color);
+            transition: background-color 0.3s, box-shadow 0.3s;
+        }
+        body.dark-mode .editor-container {
+            background-color: var(--dark-card-bg);
+            box-shadow: 0 4px 15px var(--dark-shadow-color);
+        }
+        
+        .toolbar {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 1.5rem;
+            transition: border-color 0.3s;
+        }
+        body.dark-mode .toolbar {
+            border-bottom-color: var(--dark-border-color);
+        }
+
+        .toolbar button {
+            background-color: #e9ecef;
+            border: 1px solid var(--border-color);
+            padding: 0.6rem 1.2rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1rem;
+            font-family: 'Cairo', sans-serif;
+            color: var(--text-color);
+            transition: all 0.3s;
+        }
+        body.dark-mode .toolbar button {
+            background-color: #333;
+            border-color: var(--dark-border-color);
+            color: var(--dark-text-color);
+        }
+
+        .toolbar button:hover {
+            background-color: #dbe2e9;
+        }
+        body.dark-mode .toolbar button:hover {
+            background-color: #444;
+        }
+
+        .image-workspace {
+            width: 100%;
+            height: 450px;
+            background-image: 
+                linear-gradient(45deg, #ccc 25%, transparent 25%), 
+                linear-gradient(-45deg, #ccc 25%, transparent 25%),
+                linear-gradient(45deg, transparent 75%, #ccc 75%),
+                linear-gradient(-45deg, transparent 75%, #ccc 75%);
+            background-size: 20px 20px;
+            background-position: 0 0, 0 10px, 10px -10px, -10px 0px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            overflow: hidden;
+            position: relative;
+            transition: border-color 0.3s;
+        }
+        body.dark-mode .image-workspace {
+            background-image: 
+                linear-gradient(45deg, #2a2a2a 25%, transparent 25%), 
+                linear-gradient(-45deg, #2a2a2a 25%, transparent 25%),
+                linear-gradient(45deg, transparent 75%, #2a2a2a 75%),
+                linear-gradient(-45deg, transparent 75%, #2a2a2a 75%);
+            border-color: var(--dark-border-color);
+        }
+
+        #canvas {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+
+        /* --- Loader Animation --- */
+        .loader {
+            position: absolute;
+            border: 6px solid #f3f3f3;
+            border-top: 6px solid var(--primary-color);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+        }
+        body.dark-mode .loader {
+             border-color: rgba(255,255,255,0.2);
+             border-top-color: var(--primary-color);
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* --- Action Buttons --- */
+        .action-buttons {
+            margin-top: 1.5rem;
+        }
+        .download-button {
+            background-color: var(--success-color);
+            color: #fff;
+            padding: 0.8rem 2.5rem;
+            border-radius: 8px;
+            font-size: 1.2rem;
+            font-weight: 700;
+            border: none;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        .download-button:hover {
+            background-color: var(--success-hover);
+        }
+
+    </style>
+</head>
+<body>
+
+    <header>
+        <button id="themeToggleBtn">🌙</button>
+        <h1>akhub</h1>
+    </header>
+
+    <main>
+        <!-- Initial Upload View -->
+        <div id="uploadView" class="upload-container">
+            <h2>إزالة خلفية الصور بالذكاء الاصطناعي</h2>
+            <p>احصل على صورة بخلفية شفافة مجانًا وبنقرة واحدة.</p>
+            <div id="uploadBox" class="upload-box">
+                <input type="file" id="imageInput" accept="image/png, image/jpeg, image/webp" style="display: none;">
+                <button id="uploadButton" class="upload-button">رفع صورة</button>
+                <p>أو اسحب الصورة وأفلتها هنا</p>
+            </div>
+            <p id="errorMessage" style="display: none;"></p>
+        </div>
+
+        <!-- Editor View (hidden by default) -->
+        <div id="editorView" class="editor-container" style="display: none;">
+            <div class="toolbar">
+                <button id="addBgBtn">🖼️ Background</button>
+                <button id="eraseRestoreBtn">✏️ Erase/Restore</button>
+                <button id="adjustBtn">🎨 Adjust</button>
+            </div>
+            <div class="image-workspace">
+                 <div id="loader" class="loader" style="display: none;"></div>
+                 <canvas id="canvas"></canvas>
+            </div>
+            <div class="action-buttons">
+                <button id="downloadBtn" class="download-button" style="display: none;">تحميل بجودة عالية</button>
+            </div>
+        </div>
+    </main>
+    
+    <footer>
+        <p>تم إنشاؤه بواسطة akroub &copy; 2025</p>
+    </footer>
+
+    <script>
+        // --- DOM Element References ---
+        const themeToggleBtn = document.getElementById('themeToggleBtn');
+        const uploadView = document.getElementById('uploadView');
+        const editorView = document.getElementById('editorView');
+        const imageInput = document.getElementById('imageInput');
+        const uploadBox = document.getElementById('uploadBox');
+        const uploadButton = document.getElementById('uploadButton');
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const loader = document.getElementById('loader');
+        const errorMessage = document.getElementById('errorMessage');
+
+        // --- IMPORTANT: API Configuration ---
+        // 🚨🚨 ضع مفتاح الـ API الخاص بك هنا 🚨🚨
+        const API_KEY = "YOUR_REMOVE.BG_API_KEY"; 
+        
+        let processedImageBlob = null;
+
+        // --- Theme Management ---
+        const currentTheme = localStorage.getItem('theme');
+        if (currentTheme === 'dark') {
+            document.body.classList.add('dark-mode');
+            themeToggleBtn.textContent = '☀️';
+        }
+
+        themeToggleBtn.addEventListener('click', () => {
+            document.body.classList.toggle('dark-mode');
+            let theme = 'light';
+            if (document.body.classList.contains('dark-mode')) {
+                theme = 'dark';
+                themeToggleBtn.textContent = '☀️';
+            } else {
+                themeToggleBtn.textContent = '🌙';
+            }
+            localStorage.setItem('theme', theme);
+        });
+
+
+        // --- Event Listeners ---
+
+        // Trigger file input when the main button is clicked
+        uploadButton.addEventListener('click', () => imageInput.click());
+
+        // Handle file selection
+        imageInput.addEventListener('change', (event) => {
+            const file = event.target.files[0];
+            if (file) {
+                handleImageFile(file);
+            }
+        });
+
+        // Handle Drag and Drop
+        uploadBox.addEventListener('dragover', (event) => {
+            event.preventDefault();
+            uploadBox.classList.add('dragover');
+        });
+        uploadBox.addEventListener('dragleave', () => {
+            uploadBox.classList.remove('dragover');
+        });
+        uploadBox.addEventListener('drop', (event) => {
+            event.preventDefault();
+            uploadBox.classList.remove('dragover');
+            const file = event.dataTransfer.files[0];
+            if (file) {
+                handleImageFile(file);
+            }
+        });
+        
+        // Handle download button click
+        downloadBtn.addEventListener('click', () => {
+            if (processedImageBlob) {
+                const link = document.createElement('a');
+                link.href = URL.createObjectURL(processedImageBlob);
+                link.download = 'removed-bg-akhub.png';
+                document.body.appendChild(link);
+                link.click();
+                document.body.removeChild(link);
+            }
+        });
+
+        // --- Core Functions ---
+
+        function showErrorMessage(message) {
+            errorMessage.textContent = message;
+            errorMessage.style.display = 'block';
+        }
+        
+        function handleImageFile(file) {
+            if (!API_KEY || API_KEY === "YOUR_REMOVE.BG_API_KEY") {
+                showErrorMessage("خطأ: مفتاح API غير موجود. يرجى إضافته في الكود.");
+                return;
+            }
+
+            // Switch views
+            uploadView.style.display = 'none';
+            editorView.style.display = 'block';
+            loader.style.display = 'block';
+            downloadBtn.style.display = 'none';
+            errorMessage.style.display = 'none'; // Hide any previous errors
+            
+            // Clear previous canvas content
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            removeBackground(file);
+        }
+
+        async function removeBackground(imageFile) {
+            const formData = new FormData();
+            formData.append('image_file', imageFile);
+            formData.append('size', 'auto');
+
+            try {
+                const response = await fetch('https://api.remove.bg/v1/removebg', {
+                    method: 'POST',
+                    headers: {
+                        'X-Api-Key': API_KEY,
+                    },
+                    body: formData,
+                });
+
+                if (!response.ok) {
+                    // Try to get a more specific error from the API response
+                    let errorText = `خطأ في الشبكة: ${response.statusText}`;
+                    try {
+                         const errorData = await response.json();
+                         if(errorData.errors && errorData.errors.length > 0) {
+                             errorText = `خطأ من الخدمة: ${errorData.errors[0].title}`;
+                         }
+                    } catch (e) { /* Ignore parsing error */ }
+                    throw new Error(errorText);
+                }
+
+                processedImageBlob = await response.blob();
+                const imageUrl = URL.createObjectURL(processedImageBlob);
+                
+                drawImageOnCanvas(imageUrl);
+
+            } catch (error) {
+                console.error('Failed to remove background:', error);
+                // Show error and switch back to upload view
+                uploadView.style.display = 'block';
+                editorView.style.display = 'none';
+                showErrorMessage(error.message || 'حدث خطأ غير متوقع. تأكد من اتصالك بالإنترنت.');
+            } finally {
+                loader.style.display = 'none';
+            }
+        }
+
+        function drawImageOnCanvas(imageUrl) {
+            const img = new Image();
+            img.onload = () => {
+                // Adjust canvas size to match the image aspect ratio
+                const workspace = document.querySelector('.image-workspace');
+                const workspaceAspectRatio = workspace.clientWidth / workspace.clientHeight;
+                const imageAspectRatio = img.width / img.height;
+                
+                if (imageAspectRatio > workspaceAspectRatio) {
+                    canvas.width = workspace.clientWidth;
+                    canvas.height = workspace.clientWidth / imageAspectRatio;
+                } else {
+                    canvas.height = workspace.clientHeight;
+                    canvas.width = workspace.clientHeight * imageAspectRatio;
+                }
+
+                ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                downloadBtn.style.display = 'block';
+                URL.revokeObjectURL(imageUrl); // Clean up memory
+            };
+            img.src = imageUrl;
+        }
+        
+        // --- Placeholder functions for toolbar buttons ---
+        document.getElementById('addBgBtn').addEventListener('click', () => {
+            alert('ميزة "Background" سيتم تطويرها قريباً!');
+        });
+        document.getElementById('eraseRestoreBtn').addEventListener('click', () => {
+            alert('ميزة "Erase/Restore" سيتم تطويرها قريباً!');
+        });
+        document.getElementById('adjustBtn').addEventListener('click', () => {
+            alert('ميزة "Adjust" سيتم تطويرها قريباً!');
+        });
+
+    </script>
+</body>
+</html>
+
